@@ -1,0 +1,21 @@
+# Compatibility bounds for the legacy Torch/OpenPCDet stack.
+# Install Torch, spconv and torch-scatter separately as in README.md.
+numpy==1.23.5
+numba==0.56.4
+scipy<1.11
+scikit-image<0.20
+opencv-python<4.12
+matplotlib<3.6
+pandas<2.1
+networkx<3
+easydict
+pyyaml
+SharedArray==3.2.1
+pyquaternion
+tensorboard
+tensorboardX
+tqdm
+nuscenes-devkit==1.1.9
+av2==0.2.1
+kornia==0.6.12
+shapely==1.8.4
