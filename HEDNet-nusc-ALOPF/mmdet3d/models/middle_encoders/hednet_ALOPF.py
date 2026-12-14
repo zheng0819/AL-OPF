@@ -1,5 +1,4 @@
-# AL-OPF release copy: active definitions extracted from the local experiment archive.
-# Inactive experimental variants/comments were removed; see SOURCE_NOTES.md.
+# HEDNet-nusc backbone modified to integrate AL-OPF.
 from functools import partial
 from mmdet3d.ops import spconv as spconv
 from ..registry import MIDDLE_ENCODERS

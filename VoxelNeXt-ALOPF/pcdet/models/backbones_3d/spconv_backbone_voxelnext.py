@@ -1,5 +1,4 @@
-# AL-OPF release copy: active definitions extracted from the local experiment archive.
-# Inactive experimental variants/comments were removed; see SOURCE_NOTES.md.
+# VoxelNeXt backbone modified to integrate AL-OPF.
 from ...utils.spconv_utils import replace_feature, spconv
 
 def post_act_block(in_channels, out_channels, kernel_size, indice_key=None, stride=1, padding=0, conv_type='subm', norm_fn=None):

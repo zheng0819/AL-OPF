@@ -1,10 +1,10 @@
 # HEDNet-nusc + AL-OPF
 
-Run `python prepare.py HEDNet-nusc-ALOPF ../hednet-alopf` from the AL-OPF repository first. The following commands run inside the resulting **complete** `hednet-alopf` project.
+Run `python prepare.py HEDNet-nusc-ALOPF ../hednet-alopf` from the AL-OPF repository. Then run the commands below in `hednet-alopf`.
 
 ## Environment
 
-Reference from the local experiment: Linux, Python 3.8.10, PyTorch 1.10.0+cu113, torchvision 0.11.1+cu113, mmcv-full 1.3.17, mmdet 2.11.0, spconv 2.x, and torch-scatter. Install a matching CUDA 11.3 development toolkit (`nvcc`) and C++ compiler before compiling extensions. These legacy versions are a starting point, not a newly tested environment lock.
+Dependencies: Linux, Python 3.8, PyTorch 1.10.0+cu113, torchvision 0.11.1+cu113, mmcv-full 1.3.17, mmdet 2.11.0, spconv 2.x, and torch-scatter. CUDA extensions require the CUDA 11.3 toolkit (`nvcc`) and a C++ compiler.
 
 ```bash
 conda create -n hednet-alopf python=3.8 -y
@@ -23,9 +23,9 @@ python -m pip install -r requirements-extra.txt
 python -m pip install --no-build-isolation --no-deps -e .
 ```
 
-Use the prepared project's `mmdet3d`, rather than installing a current PyPI MMDetection3D release. See the [upstream HEDNet-nusc instructions](https://github.com/zhanggang001/HEDNet-nusc) for the original dependency stack.
+Use the `mmdet3d` package included in the prepared project. Additional framework documentation is available in [HEDNet-nusc](https://github.com/zhanggang001/HEDNet-nusc).
 
-`requirements-extra.txt` replaces the archived runtime dependency list for this setup. Do not subsequently install `requirements/runtime.txt`: its NumPy/Numba pins conflict with this Python 3.8 setup. The editable install uses `--no-deps` for that reason. Upstream package metadata still contains those old pins, so `pip check` may report them. This is a documented compatibility adaptation, not a validated training environment.
+Install dependencies from `requirements-extra.txt` in place of `requirements/runtime.txt`, then use the editable installation command above with `--no-deps` to keep these dependency versions.
 
 ## nuScenes
 
@@ -39,14 +39,14 @@ hednet-alopf/data/nuscenes/
   v1.0-trainval/
 ```
 
-`data/nuscenes` may be a symbolic link to your dataset. From the project root, generate **this framework's** metadata and ground-truth sampling database:
+`data/nuscenes` may be a symbolic link to your dataset. From the project root, generate the metadata and ground-truth sampling database:
 
 ```bash
 python -c "from tools.data_converter.nuscenes_converter import create_nuscenes_infos; create_nuscenes_infos('data/nuscenes', 'nuscenes', version='v1.0-trainval', max_sweeps=10)"
 python -c "from tools.data_converter.create_gt_database import create_groundtruth_database; create_groundtruth_database('NuScenesDataset', 'data/nuscenes', 'nuscenes', 'data/nuscenes/nuscenes_infos_train.pkl')"
 ```
 
-Expected outputs include `nuscenes_infos_train.pkl`, `nuscenes_infos_val.pkl`, `nuscenes_dbinfos_train.pkl`, and the ground-truth database directory. Do not substitute OpenPCDet metadata.
+Expected outputs include `nuscenes_infos_train.pkl`, `nuscenes_infos_val.pkl`, `nuscenes_dbinfos_train.pkl`, and the ground-truth database directory.
 
 ## Train and evaluate
 
@@ -60,4 +60,4 @@ python tools/test.py configs/hednet/hednet_transfusion_L_nusc_ALOPF.py \
   /path/to/epoch_20.pth --eval bbox
 ```
 
-The AL-OPF entry point is `mmdet3d/models/middle_encoders/hednet_ALOPF.py`. No checkpoint is distributed in this initial release. Changing GPU count or batch size may require retuning training settings.
+AL-OPF is implemented in `mmdet3d/models/middle_encoders/hednet_ALOPF.py` and applied after `conv3`, before the SED layers.

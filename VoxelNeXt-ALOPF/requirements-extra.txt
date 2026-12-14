@@ -1,4 +1,4 @@
-# Compatibility bounds for the legacy Torch/OpenPCDet stack.
+# Dependencies for VoxelNeXt + AL-OPF.
 # Install Torch, spconv and torch-scatter separately as in README.md.
 numpy==1.23.5
 numba==0.56.4
