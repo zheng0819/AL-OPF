@@ -1,7 +1,6 @@
 # AL-OPF
 
 Code for **Adaptive Local Orthogonal Plane Fusion (AL-OPF)** for LiDAR-based 3D object detection.
-Paper: **Orthogonal Plane Fusion of Sparse Features via Adaptive Local Region Partitioning for 3D Object Detection**.
 AL-OPF combines Adaptive Local Region Partition (ALRP), Single-Plane Feature Extraction (SPFE), and Voxel-Feature-Guided Orthogonal Feature Aggregation (VFOFA).
 
 ## Available integrations
@@ -32,12 +31,8 @@ Git and Python 3.8+ are sufficient for this preparation step. Use Linux, an NVID
 
 The paper uses a point-cloud range of `[-54, -54, -5, 54, 54, 3]`, eight RTX 4090D GPUs, and no test-time augmentation for these two integrations.
 
-## Release status
-
-This initial source release was organized from local experimental code. It includes no datasets or trained checkpoints. Python syntax, active-definition preservation, configuration paths, and integration with the pinned upstream files were checked. CUDA compilation, GPU inference, and full retraining have **not** been run for this release; no reproduced accuracy is claimed. See [source and validation notes](SOURCE_NOTES.md).
-
 ## Acknowledgements and license
 
-Built on [HEDNet-nusc](https://github.com/zhanggang001/HEDNet-nusc), [HEDNet / OpenPCDet](https://github.com/zhanggang001/HEDNet), and [VoxelNeXt](https://github.com/JIA-Lab-research/VoxelNeXt). Please also cite their original papers when using the corresponding integration.
+Built on [HEDNet-nusc](https://github.com/zhanggang001/HEDNet-nusc), [HEDNet / OpenPCDet](https://github.com/zhanggang001/HEDNet), and [VoxelNeXt](https://github.com/JIA-Lab-research/VoxelNeXt).
 
 Released under [Apache-2.0](LICENSE). Upstream license files are retained in each integration folder; upstream components keep their original notices and license terms.
