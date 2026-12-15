@@ -2,57 +2,29 @@
 
 **Adaptive Local Orthogonal Plane Fusion (AL-OPF)** groups sparse LiDAR voxels into local regions, extracts features from three orthogonal planes and fuses them with channel-wise gates.
 
-## nuScenes validation results
+## Results on nuScenes val
 
-The table shows single-checkpoint results from the original evaluation logs on the 6,019 nuScenes validation keyframes. The paper reports averages over three runs.
-
-| Model | mAP (%) ↑ | NDS (%) ↑ | mATE ↓ | mASE ↓ | mAOE ↓ | mAVE ↓ | mAAE ↓ | Checkpoint |
+| Model | mAP (%) ↑ | NDS (%) ↑ | mATE (m) ↓ | mASE ↓ | mAOE (rad) ↓ | mAVE (m/s) ↓ | mAAE ↓ | Checkpoint |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
 | HEDNet-nusc + AL-OPF | 68.33 | 72.26 | 0.2646 | 0.2494 | 0.2735 | 0.2340 | 0.1692 | [Download](https://github.com/zheng0819/AL-OPF/releases/download/nuscenes-val-v1/hednet-nusc-alopf-nuscenes-val.pth) |
 | VoxelNeXt + AL-OPF | 61.71 | 67.65 | 0.2976 | 0.2513 | 0.3722 | 0.2158 | 0.1841 | [Download](https://github.com/zheng0819/AL-OPF/releases/download/nuscenes-val-v1/voxelnext-alopf-nuscenes-val.pth) |
 | LION-Mamba + AL-OPF | 68.69 | 72.75 | 0.2612 | 0.2398 | 0.2584 | 0.2222 | 0.1779 | [Download](https://github.com/zheng0819/AL-OPF/releases/download/nuscenes-val-v1/lion-mamba-alopf-nuscenes-val.pth) |
 
-mATE is measured in meters, mAOE in radians, and mAVE in meters per second. mASE and mAAE are unitless.
+Scores are for the linked checkpoints. The paper reports the mean over three runs.
 
-## Evaluating a checkpoint
+## Requirements
 
-| Integration | Dataset | Voxel size (m) | Epochs | Setup |
-| --- | --- | --- | --- | --- |
-| HEDNet-nusc + AL-OPF | nuScenes | 0.075 × 0.075 × 0.2 | 20 | [Instructions](HEDNet-nusc-ALOPF/README.md) |
-| VoxelNeXt + AL-OPF | nuScenes | 0.075 × 0.075 × 0.2 | 20 | [Instructions](VoxelNeXt-ALOPF/README.md) |
+For installation, see [MMDetection](https://github.com/open-mmlab/mmdetection/blob/v2.11.0/docs/get_started.md) and [MMDetection3D](https://github.com/open-mmlab/mmdetection3d/blob/v0.18.1/docs/en/getting_started.md) for [HEDNet-nusc](HEDNet-nusc-ALOPF/README.md), or [OpenPCDet](https://github.com/open-mmlab/OpenPCDet/blob/master/docs/INSTALL.md) for [VoxelNeXt](VoxelNeXt-ALOPF/README.md).
 
-Run the preparation command for the model you want to evaluate.
+AL-OPF requires [torch-scatter](https://github.com/rusty1s/pytorch_scatter#installation). Install the build matching your PyTorch and CUDA versions.
 
 ```bash
-git clone https://github.com/zheng0819/AL-OPF.git
-cd AL-OPF
-python prepare.py HEDNet-nusc-ALOPF ../hednet-alopf
-python prepare.py VoxelNeXt-ALOPF ../voxelnext-alopf
+pip install -r requirements.txt
 ```
-
-Setup requires Git and Python 3.8+. Each command creates a new directory with the framework version specified in [upstreams.json](upstreams.json).
-
-## Check the AL-OPF layers on CPU
-
-With PyTorch and torch-scatter installed, run this command from the repository root for any of the three downloads. It verifies the file hash, loads the AL-OPF layers strictly and runs a small example without nuScenes data. Full detector evaluation uses the guides above.
-
-```bash
-python check_module.py /path/to/checkpoint.pth
-```
-
-Run `python -m unittest -v test_alopf` to check peak connectivity, height-based assignment, slice pooling and the gate equation on small inputs.
-
-## Model code
-
-[alopf.py](alopf.py) contains the three operations shared by both backbones.
-
-- **ALRP** groups 8-connected peak columns, assigns each non-peak to the closest original peak by height in its neighborhood and gives each remaining column its own region.
-- **SPFE** uses max pooling followed by mean pooling within each slice. Fixing x, y or z selects a YZ, XZ or XY slice.
-- **VFOFA** computes a separate channel gate for each plane from the voxel feature minus the plane feature, then fuses the gated features with a residual connection.
 
 ## Dataset
 
-Download [nuScenes v1.0-trainval](https://www.nuscenes.org/nuscenes). The two frameworks use different metadata formats. Generate the info files with the commands in the corresponding guide.
+[nuScenes v1.0-trainval](https://www.nuscenes.org/nuscenes)
 
 ## Acknowledgements and license
 

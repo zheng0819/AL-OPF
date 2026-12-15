@@ -2,33 +2,25 @@
 
 AL-OPF follows `conv4` in the VoxelNeXt backbone. The input grid uses 0.075 × 0.075 × 0.2 m voxels.
 
-## Environment
+## Requirements
 
-Start in the AL-OPF repository. Skip the first command if you already prepared the project. CUDA extensions require Linux, an NVIDIA GPU, CUDA 11.3 with `nvcc` and a C++ compiler.
+Use the [OpenPCDet fork in HEDNet](https://github.com/zhanggang001/HEDNet/tree/9d934f18dd3ea210ab8d5eaa1642b6ffed1f0af4). See [OpenPCDet](https://github.com/open-mmlab/OpenPCDet/blob/master/docs/INSTALL.md) for installation.
+
+Run the following commands from `HEDNet/` with `AL-OPF/` alongside it.
 
 ```bash
-python prepare.py VoxelNeXt-ALOPF ../voxelnext-alopf
-cd ../voxelnext-alopf
-conda create -n voxelnext-alopf python=3.8 -y
-conda activate voxelnext-alopf
-python -m pip install 'pip<24.1' 'setuptools<60' wheel
-python -m pip install torch==1.10.0+cu113 torchvision==0.11.1+cu113 \
-  -f https://download.pytorch.org/whl/torch_stable.html
-python -m pip install spconv-cu113==2.3.3
-python -m pip install torch-scatter==2.0.9 \
-  -f https://data.pyg.org/whl/torch-1.10.0+cu113.html
-python -m pip install -r requirements-extra.txt
-python -m pip install --no-build-isolation --no-deps -e .
+pip install -r ../AL-OPF/requirements.txt
+cp -r ../AL-OPF/VoxelNeXt-ALOPF/pcdet ../AL-OPF/VoxelNeXt-ALOPF/tools .
+cp ../AL-OPF/alopf.py pcdet/models/backbones_3d/
+git apply ../AL-OPF/VoxelNeXt-ALOPF/evaluation.patch
 ```
-
-Use `requirements-extra.txt` in place of the framework’s `requirements.txt`.
 
 ## nuScenes
 
 The OpenPCDet loader appends the version name to `data/nuscenes`. Use this layout.
 
 ```text
-voxelnext-alopf/data/nuscenes/v1.0-trainval/
+HEDNet/data/nuscenes/v1.0-trainval/
   samples/
   sweeps/
   maps/
@@ -48,8 +40,6 @@ This creates `nuscenes_infos_10sweeps_train.pkl`, `nuscenes_infos_10sweeps_val.p
 
 ## Evaluate on nuScenes val
 
-Run from the prepared project root. The evaluator checks checkpoint keys and tensor shapes before inference.
-
 ```bash
 mkdir -p checkpoints
 curl -fL https://github.com/zheng0819/AL-OPF/releases/download/nuscenes-val-v1/voxelnext-alopf-nuscenes-val.pth \
@@ -62,7 +52,7 @@ python test.py --cfg_file cfgs/nuscenes_models/cbgs_voxel0075_voxelnext_alopf.ya
 
 ## Train
 
-Run from the prepared project root with eight GPUs for 20 epochs.
+Train for 20 epochs on eight GPUs.
 
 ```bash
 cd tools
