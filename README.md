@@ -1,11 +1,10 @@
 # AL-OPF
 
-Code for **Adaptive Local Orthogonal Plane Fusion (AL-OPF)** for LiDAR-based 3D object detection.
-AL-OPF combines Adaptive Local Region Partition (ALRP), Single-Plane Feature Extraction (SPFE), and Voxel-Feature-Guided Orthogonal Feature Aggregation (VFOFA).
+**Adaptive Local Orthogonal Plane Fusion (AL-OPF)** groups sparse LiDAR voxels into local regions, extracts features from three orthogonal planes and fuses them with channel-wise gates.
 
 ## nuScenes validation results
 
-Each row reports the results of the linked checkpoint on the 6,019 nuScenes validation keyframes.
+The table shows single-checkpoint results from the original evaluation logs on the 6,019 nuScenes validation keyframes. The paper reports averages over three runs.
 
 | Model | mAP (%) ↑ | NDS (%) ↑ | mATE ↓ | mASE ↓ | mAOE ↓ | mAVE ↓ | mAAE ↓ | Checkpoint |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
@@ -15,14 +14,18 @@ Each row reports the results of the linked checkpoint on the 6,019 nuScenes vali
 
 mATE is measured in meters, mAOE in radians, and mAVE in meters per second. mASE and mAAE are unitless.
 
-## Available integrations
+## Evaluating a checkpoint
+
+The guides below cover installation, data preparation and evaluation. LION-Mamba is available as a checkpoint only.
+
+Both models default to the paper’s region assignment and gating equations. The guides include the earlier window settings for comparison. The original logs do not specify the region fallback or gate direction.
 
 | Integration | Dataset | Voxel size (m) | Epochs | Setup |
 | --- | --- | --- | --- | --- |
 | HEDNet-nusc + AL-OPF | nuScenes | 0.075 × 0.075 × 0.2 | 20 | [Instructions](HEDNet-nusc-ALOPF/README.md) |
 | VoxelNeXt + AL-OPF | nuScenes | 0.075 × 0.075 × 0.2 | 20 | [Instructions](VoxelNeXt-ALOPF/README.md) |
 
-This repository provides AL-OPF implementations for HEDNet-nusc and VoxelNeXt. Run `prepare.py` to download the corresponding framework and apply the AL-OPF modules and configurations:
+Run the preparation command for the model you want to evaluate.
 
 ```bash
 git clone https://github.com/zheng0819/AL-OPF.git
@@ -31,15 +34,29 @@ python prepare.py HEDNet-nusc-ALOPF ../hednet-alopf
 python prepare.py VoxelNeXt-ALOPF ../voxelnext-alopf
 ```
 
-The preparation script requires Git and Python 3.8+. Training and evaluation use Linux, an NVIDIA GPU, and CUDA. Follow the instructions linked above to set up a separate environment for each model.
+Setup requires Git and Python 3.8+. Each command creates a new directory with the framework version specified in [upstreams.json](upstreams.json).
 
-## Environment and dataset
+## Check the AL-OPF layers on CPU
 
-- HEDNet-nusc: Python 3.8, PyTorch 1.10.0 / CUDA 11.3, spconv 2.x, mmcv-full 1.3.17, mmdet 2.11.0, and the framework's bundled `mmdet3d`.
-- VoxelNeXt: Python 3.8, PyTorch 1.10.0 / CUDA 11.3, spconv 2.x, and `torch-scatter`, using the OpenPCDet-based HEDNet framework.
-- Download **nuScenes v1.0-trainval** from the [official nuScenes website](https://www.nuscenes.org/nuscenes). Both integrations use ten-sweep inputs and the standard train/validation split. Generate metadata with the preparation commands provided for each model.
+With PyTorch and torch-scatter installed, run this command from the repository root for any of the three downloads. It verifies the file hash, loads the AL-OPF layers strictly and runs a small example without nuScenes data. Full detector evaluation uses the guides above.
 
-The paper uses a point-cloud range of `[-54, -54, -5, 54, 54, 3]`, eight RTX 4090D GPUs, and no test-time augmentation for these two integrations.
+```bash
+python check_module.py /path/to/checkpoint.pth
+```
+
+Run `python -m unittest -v test_alopf` to check peak connectivity, height-based assignment, slice pooling and the gate equation on small inputs.
+
+## Model code
+
+[alopf.py](alopf.py) contains the three operations shared by both backbones.
+
+- **ALRP** groups 8-connected peak columns, assigns each non-peak to the closest original peak by height in its neighborhood and gives each remaining column its own region.
+- **SPFE** uses max pooling followed by mean pooling within each slice. Fixing x, y or z selects a YZ, XZ or XY slice.
+- **VFOFA** computes a separate channel gate for each plane from the voxel feature minus the plane feature, then fuses the gated features with a residual connection.
+
+## Dataset
+
+Download [nuScenes v1.0-trainval](https://www.nuscenes.org/nuscenes). The two frameworks use different metadata formats. Generate the info files with the commands in the corresponding guide.
 
 ## Acknowledgements and license
 

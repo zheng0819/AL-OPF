@@ -1,17 +1,16 @@
 # VoxelNeXt + AL-OPF
 
-Run `python prepare.py VoxelNeXt-ALOPF ../voxelnext-alopf` from the AL-OPF repository. Then run the commands below in `voxelnext-alopf`.
-
-This implementation uses the VoxelNeXt detector and `VoxelResBackBone8xVoxelNeXt` backbone within the OpenPCDet-based HEDNet framework.
+AL-OPF follows `conv4` in the VoxelNeXt backbone. The input grid uses 0.075 × 0.075 × 0.2 m voxels.
 
 ## Environment
 
-Dependencies: Linux, Python 3.8, PyTorch 1.10.0+cu113, torchvision 0.11.1+cu113, spconv 2.x, and torch-scatter. CUDA extensions require the CUDA 11.3 toolkit (`nvcc`) and a C++ compiler.
+Start in the AL-OPF repository. Skip the first command if you already prepared the project. CUDA extensions require Linux, an NVIDIA GPU, CUDA 11.3 with `nvcc` and a C++ compiler.
 
 ```bash
+python prepare.py VoxelNeXt-ALOPF ../voxelnext-alopf
+cd ../voxelnext-alopf
 conda create -n voxelnext-alopf python=3.8 -y
 conda activate voxelnext-alopf
-cd /path/to/voxelnext-alopf
 python -m pip install 'pip<24.1' 'setuptools<60' wheel
 python -m pip install torch==1.10.0+cu113 torchvision==0.11.1+cu113 \
   -f https://download.pytorch.org/whl/torch_stable.html
@@ -22,13 +21,11 @@ python -m pip install -r requirements-extra.txt
 python -m pip install --no-build-isolation --no-deps -e .
 ```
 
-For other Torch/CUDA versions, install matching spconv and torch-scatter packages and rebuild the CUDA extensions. Framework installation details are in `docs/INSTALL.md`.
-
-Install dependencies from `requirements-extra.txt` in place of `requirements.txt`. It includes the packages required by the framework's dataset imports.
+Use `requirements-extra.txt` in place of the framework’s `requirements.txt`.
 
 ## nuScenes
 
-The OpenPCDet loader appends the version name to `data/nuscenes`. Put or link your trainval data under this layout:
+The OpenPCDet loader appends the version name to `data/nuscenes`. Use this layout.
 
 ```text
 voxelnext-alopf/data/nuscenes/v1.0-trainval/
@@ -38,7 +35,7 @@ voxelnext-alopf/data/nuscenes/v1.0-trainval/
   v1.0-trainval/       # metadata JSON files
 ```
 
-From the project root:
+Generate the metadata from the project root.
 
 ```bash
 python -m pcdet.datasets.nuscenes.nuscenes_dataset \
@@ -49,20 +46,30 @@ python -m pcdet.datasets.nuscenes.nuscenes_dataset \
 
 This creates `nuscenes_infos_10sweeps_train.pkl`, `nuscenes_infos_10sweeps_val.pkl`, and `nuscenes_dbinfos_10sweeps_withvelo.pkl` under the version directory, together with the sampling database.
 
-## Train and evaluate
+## Evaluate on nuScenes val
+
+Run from the prepared project root. The evaluator checks checkpoint keys and tensor shapes before inference.
+
+```bash
+mkdir -p checkpoints
+curl -fL https://github.com/zheng0819/AL-OPF/releases/download/nuscenes-val-v1/voxelnext-alopf-nuscenes-val.pth \
+  -o checkpoints/voxelnext-alopf-nuscenes-val.pth
+cd tools
+python test.py --cfg_file cfgs/nuscenes_models/cbgs_voxel0075_voxelnext_alopf.yaml \
+  --dataset nuscenes --root_dir .. --output_dir ../output/voxelnext_alopf \
+  --batch_size 1 --ckpt ../checkpoints/voxelnext-alopf-nuscenes-val.pth
+```
+
+The default setting follows Algorithm 1 and uses voxel-minus-plane gates. The earlier implementation used a 10-round propagation cap, a 20 × 20 window fallback and plane-minus-voxel gates. To compare that version, append `--set MODEL.BACKBONE_3D.ALOPF_MODE voxel_window` to the evaluation command.
+
+## Train
+
+Run from the prepared project root with eight GPUs for 20 epochs.
 
 ```bash
 cd tools
-# 8 GPUs, total batch size 32, 20 epochs (4 samples/GPU).
 python -m torch.distributed.launch --nproc_per_node=8 train.py \
   --launcher pytorch --cfg_file cfgs/nuscenes_models/cbgs_voxel0075_voxelnext_alopf.yaml \
+  --dataset nuscenes --root_dir .. --output_dir ../output/voxelnext_alopf \
   --batch_size 32 --epochs 20 --extra_tag alopf
-
-# Replace the checkpoint path with one trained for this integration.
-python test.py --cfg_file cfgs/nuscenes_models/cbgs_voxel0075_voxelnext_alopf.yaml \
-  --batch_size 1 --ckpt /path/to/checkpoint_epoch_20.pth
 ```
-
-AL-OPF is inserted after `conv4` in `pcdet/models/backbones_3d/spconv_backbone_voxelnext.py`. Evaluation uses the nuScenes metrics through `NuScenesDataset`.
-
-Training disables `gt_sampling` for the last five epochs.

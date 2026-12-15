@@ -3,15 +3,13 @@
     "upstream": "https://github.com/zhanggang001/HEDNet-nusc",
     "commit": "2109148f271bbdb60e3a8863541e2ddba38a546e",
     "config": "configs/hednet/hednet_transfusion_L_nusc_ALOPF.py",
-    "backbone": "mmdet3d/models/middle_encoders/hednet_ALOPF.py",
-    "source_sha256": "fc6781e8c89fed38b440a653ae9f2fc70917beefa96664191a14d7d1b294b7d2"
+    "backbone": "mmdet3d/models/middle_encoders/hednet_ALOPF.py"
   },
   "VoxelNeXt-ALOPF": {
     "upstream": "https://github.com/zhanggang001/HEDNet",
     "commit": "9d934f18dd3ea210ab8d5eaa1642b6ffed1f0af4",
     "config": "tools/cfgs/nuscenes_models/cbgs_voxel0075_voxelnext_alopf.yaml",
     "backbone": "pcdet/models/backbones_3d/spconv_backbone_voxelnext.py",
-    "source_sha256": "f973e98fb3ab72ec9734c2b7d3474ece6e87694d5a0752ee01ae29ba61ee8a05",
     "model_upstream": "https://github.com/JIA-Lab-research/VoxelNeXt"
   }
 }

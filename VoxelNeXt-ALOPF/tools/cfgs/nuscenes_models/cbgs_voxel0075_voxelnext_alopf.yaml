@@ -14,7 +14,7 @@ DATA_CONFIG:
             - NAME: gt_sampling
               DB_INFO_PATH:
                 - nuscenes_dbinfos_10sweeps_withvelo.pkl
-              USE_SHARED_MEMORY: False  #True  # set it to True to speed up (it costs about 15GB shared memory)
+              USE_SHARED_MEMORY: False
               DB_DATA_PATH:
                 - nuscenes_dbinfos_10sweeps_withvelo_global.pkl.npy
               PREPARE: {
@@ -74,6 +74,7 @@ MODEL:
 
     BACKBONE_3D:
         NAME: VoxelResBackBone8xVoxelNeXt
+        ALOPF_MODE: paper
 
     DENSE_HEAD:
         NAME: VoxelNeXtHead

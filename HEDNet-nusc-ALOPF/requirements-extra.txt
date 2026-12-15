@@ -17,3 +17,4 @@ lyft-dataset-sdk==0.0.8
 plyfile<1.1
 trimesh==2.35.39
 shapely==1.8.4
+yapf<0.40.2

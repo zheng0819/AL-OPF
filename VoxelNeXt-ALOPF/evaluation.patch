@@ -1,0 +1,31 @@
+--- a/tools/test.py
++++ b/tools/test.py
+@@ -67,6 +67,10 @@
+ def eval_single_ckpt(model, test_loader, args, eval_output_dir, logger, epoch_id, dist_test=False):
+     # load checkpoint
+-    model.load_params_from_file(filename=args.ckpt, logger=logger, to_cpu=dist_test,
+-                                pre_trained_path=args.pretrained_model)
++    if args.pretrained_model:
++        raise ValueError('Use a complete checkpoint with --ckpt')
++    checkpoint = torch.load(args.ckpt, map_location='cpu')
++    model.load_state_dict(checkpoint['model_state'], strict=True)
++    logger.info('Loaded all %d model entries', len(checkpoint['model_state']))
++    del checkpoint
+     model.cuda()
+
+--- a/tools/eval_utils/eval_utils.py
++++ b/tools/eval_utils/eval_utils.py
+@@ -8,6 +8,4 @@
+ from pcdet.models import load_data_to_gpu
+ from pcdet.utils import common_utils
+-from waymo_open_dataset import label_pb2
+-from waymo_open_dataset.protos import metrics_pb2
+
+
+@@ -23,4 +21,6 @@
+
+ def convert_pkl_file_to_bin(result_dir, results=None):
++    from waymo_open_dataset import label_pb2
++    from waymo_open_dataset.protos import metrics_pb2
+     if results is None:
+         f = open(result_dir / 'result.pkl','rb')

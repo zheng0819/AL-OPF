@@ -1,0 +1,20 @@
+{
+  "hednet-nusc-alopf-nuscenes-val.pth": {
+    "sha256": "7d46b4c267e7e3478230d1d2242517eccc7c8cbe5e0905db22af8bea9baf6391",
+    "state": "state_dict",
+    "prefix": "pts_middle_encoder.tri_pillar4.",
+    "channels": 64
+  },
+  "voxelnext-alopf-nuscenes-val.pth": {
+    "sha256": "29814dc967b124ab7ae963a5ad45f3ff8813db96361da9a7b89972483f8d52dd",
+    "state": "model_state",
+    "prefix": "backbone_3d.al_opf.",
+    "channels": 128
+  },
+  "lion-mamba-alopf-nuscenes-val.pth": {
+    "sha256": "f1eda1fdba0f202d84b48c442422855ddee5485f11e1a113ac82dbc31547bffe",
+    "state": "model_state",
+    "prefix": "backbone_3d.alopf.",
+    "channels": 128
+  }
+}
