@@ -3,6 +3,18 @@
 Code for **Adaptive Local Orthogonal Plane Fusion (AL-OPF)** for LiDAR-based 3D object detection.
 AL-OPF combines Adaptive Local Region Partition (ALRP), Single-Plane Feature Extraction (SPFE), and Voxel-Feature-Guided Orthogonal Feature Aggregation (VFOFA).
 
+## nuScenes validation results
+
+Each row reports the results of the linked checkpoint on the 6,019 nuScenes validation keyframes.
+
+| Model | mAP (%) ↑ | NDS (%) ↑ | mATE ↓ | mASE ↓ | mAOE ↓ | mAVE ↓ | mAAE ↓ | Checkpoint |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| HEDNet-nusc + AL-OPF | 68.33 | 72.26 | 0.2646 | 0.2494 | 0.2735 | 0.2340 | 0.1692 | [Download](https://github.com/zheng0819/AL-OPF/releases/download/nuscenes-val-v1/hednet-nusc-alopf-nuscenes-val.pth) |
+| VoxelNeXt + AL-OPF | 61.71 | 67.65 | 0.2976 | 0.2513 | 0.3722 | 0.2158 | 0.1841 | [Download](https://github.com/zheng0819/AL-OPF/releases/download/nuscenes-val-v1/voxelnext-alopf-nuscenes-val.pth) |
+| LION-Mamba + AL-OPF | 68.69 | 72.75 | 0.2612 | 0.2398 | 0.2584 | 0.2222 | 0.1779 | [Download](https://github.com/zheng0819/AL-OPF/releases/download/nuscenes-val-v1/lion-mamba-alopf-nuscenes-val.pth) |
+
+mATE is measured in meters, mAOE in radians, and mAVE in meters per second. mASE and mAAE are unitless.
+
 ## Available integrations
 
 | Integration | Dataset | Voxel size (m) | Epochs | Setup |
