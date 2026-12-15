@@ -60,8 +60,6 @@ python test.py --cfg_file cfgs/nuscenes_models/cbgs_voxel0075_voxelnext_alopf.ya
   --batch_size 1 --ckpt ../checkpoints/voxelnext-alopf-nuscenes-val.pth
 ```
 
-The default setting follows Algorithm 1 and uses voxel-minus-plane gates. The earlier implementation used a 10-round propagation cap, a 20 × 20 window fallback and plane-minus-voxel gates. To compare that version, append `--set MODEL.BACKBONE_3D.ALOPF_MODE voxel_window` to the evaluation command.
-
 ## Train
 
 Run from the prepared project root with eight GPUs for 20 epochs.

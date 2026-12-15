@@ -60,7 +60,6 @@ def partition_columns(columns, heights, neighbors, mode="paper"):
         new_ids = torch.arange(len(columns), device=columns.device) + len(columns)
         region = torch.where(peak | has_peak, region, new_ids)
     else:
-        # The earlier backbones grouped unassigned columns in 20-cell windows.
         batch, y, x = columns.unbind(1)
         window = torch.stack((batch, y // 20, x // 20), dim=1)
         window_id = torch.unique(window, dim=0, return_inverse=True)[1]

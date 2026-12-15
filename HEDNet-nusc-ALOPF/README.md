@@ -59,8 +59,6 @@ python tools/test.py configs/hednet/hednet_transfusion_L_nusc_ALOPF.py \
   checkpoints/hednet-nusc-alopf-nuscenes-val.pth --eval bbox
 ```
 
-The default setting follows Algorithm 1 and uses voxel-minus-plane gates. The earlier implementation grouped columns without a positive neighboring component ID in 20 × 20 windows. To compare that version, append `--cfg-options model.pts_middle_encoder.model_cfg.ALOPF_MODE=hed_window` to the evaluation command.
-
 ## Train
 
 Run from the prepared project root with eight GPUs for 20 epochs.

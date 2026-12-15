@@ -16,10 +16,6 @@ mATE is measured in meters, mAOE in radians, and mAVE in meters per second. mASE
 
 ## Evaluating a checkpoint
 
-The guides below cover installation, data preparation and evaluation. LION-Mamba is available as a checkpoint only.
-
-Both models default to the paper’s region assignment and gating equations. The guides include the earlier window settings for comparison. The original logs do not specify the region fallback or gate direction.
-
 | Integration | Dataset | Voxel size (m) | Epochs | Setup |
 | --- | --- | --- | --- | --- |
 | HEDNet-nusc + AL-OPF | nuScenes | 0.075 × 0.075 × 0.2 | 20 | [Instructions](HEDNet-nusc-ALOPF/README.md) |
